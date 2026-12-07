@@ -35,6 +35,7 @@ const isKinder = (id: number) => id === KINDERHOROSKOP_ID;
 const FAMILY_STATUS_OPTIONS = [
   { value: 'Alleinerziehend', label: 'Alleinerziehend', icon: User },
   { value: 'Gemeinsames Paar', label: 'Gemeinsames Paar', icon: Heart },
+  { value: 'Patchwork', label: 'Patchwork', icon: Users },
 ];
 
 // ── Birth data form ───────────────────────────────────────────────────────────
@@ -166,7 +167,7 @@ function RedirectScreen() {
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function Checkout() {
-  const { items, totalItems, totalPrice, removeFromCart, updateQuantity, spinReward, applySpin } = useCart();
+  const { items, offerCount, totalPrice, removeFromCart, updateQuantity, spinReward, applySpin } = useCart();
   const [wheelOpen, setWheelOpen] = useState(false);
 
   // Birth data
@@ -421,7 +422,7 @@ export default function Checkout() {
                           Eure Familiensituation *
                         </span>
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {FAMILY_STATUS_OPTIONS.map(opt => {
                           const active = familyStatus[item.id] === opt.value;
                           return (
@@ -596,7 +597,7 @@ export default function Checkout() {
                       : <>Dein <b className="text-[#C9A84C]">kosmischer Bonus</b> ist gesichert und wird auf deine Bestellung angewendet.</>}
                   </p>
                 </div>
-              ) : totalItems >= 2 ? (
+              ) : offerCount >= 2 ? (
                 <button
                   onClick={() => setWheelOpen(true)}
                   className="mb-4 w-full flex items-center gap-3 rounded-lg border border-[#C9A84C]/45 bg-[#C9A84C]/10 hover:bg-[#C9A84C]/16 transition-colors px-4 py-3 text-left"

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import type { SpinReward } from '../components/CosmicWheel';
-import { products, lineTotal } from '../data/products';
+import { products, lineTotal, KINDERHOROSKOP_ID } from '../data/products';
 
 export interface Product {
   id: number;
@@ -25,6 +25,9 @@ interface CartContextType {
   updateQuantity: (productId: number, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
+  // How many distinct "offers" qualify for the cosmic wheel. The Kinderhoroskop's
+  // quantity is a child count, not extra offers, so it only ever counts as one.
+  offerCount: number;
   totalPrice: number;
   spinReward: SpinReward | null;
   applySpin: (reward: SpinReward) => void;
@@ -102,6 +105,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const offerCount = items.reduce((sum, item) => sum + (item.id === KINDERHOROSKOP_ID ? 1 : item.quantity), 0);
   const totalPrice = Math.round(items.reduce((sum, item) => sum + lineTotal(item.id, item.quantity), 0) * 100) / 100;
 
   return (
@@ -113,6 +117,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         updateQuantity,
         clearCart,
         totalItems,
+        offerCount,
         totalPrice,
         spinReward,
         applySpin,

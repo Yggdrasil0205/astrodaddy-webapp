@@ -12,7 +12,7 @@ import { CosmicWheel } from './CosmicWheel';
 export function CartDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [wheelOpen, setWheelOpen] = useState(false);
-  const { items, totalItems, totalPrice, updateQuantity, removeFromCart, addToCart, spinReward, applySpin } = useCart();
+  const { items, totalItems, offerCount, totalPrice, updateQuantity, removeFromCart, addToCart, spinReward, applySpin } = useCart();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Contextual cross-sell — a complementary product not already in the cart.
@@ -24,7 +24,7 @@ export function CartDropdown() {
   }, [items]);
 
   const cartLines = items.map(i => ({ id: i.id, quantity: i.quantity }));
-  const bonusPct = spinReward?.type === 'pct' && totalItems >= 2 ? (spinReward.value ?? 0) : 0;
+  const bonusPct = spinReward?.type === 'pct' && offerCount >= 2 ? (spinReward.value ?? 0) : 0;
   const finalTotal = bonusPct ? totalPrice * (1 - bonusPct / 100) : totalPrice;
 
   // Pulse the cart icon while a cosmic bonus is still up for grabs.
@@ -169,7 +169,7 @@ export function CartDropdown() {
                   </div>
 
                   {/* Kosmisches Rad — reward strip */}
-                  {totalItems >= 2 ? (
+                  {offerCount >= 2 ? (
                     spinReward ? (
                       <div className="mb-3 rounded-xl px-3.5 py-3 border border-[#7B5FD4]/40 bg-[#7B5FD4]/12 text-sm text-[#F0E6C8] flex items-center gap-2">
                         <span className="text-[#C9A84C]">✦</span>

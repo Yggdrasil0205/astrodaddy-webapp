@@ -4,7 +4,7 @@ import { GlassCard } from '../components/GlassCard';
 import { Button } from '../components/ui/button';
 import { Star, ArrowRight, Filter } from 'lucide-react';
 import { Link } from 'react-router';
-import { products } from '../data/products';
+import { products, KINDERHOROSKOP_ID } from '../data/products';
 
 export default function Angebote() {
   const [cat, setCat] = useState('all');
@@ -14,7 +14,10 @@ export default function Angebote() {
     { id: 'Analyse',       name: 'Analysen' },
     { id: 'Mitgliedschaft', name: 'Mitgliedschaft' },
   ];
-  const visible = products.filter(p => !p.hidden);
+  // Kinderhoroskop first, rest keeps its catalogue order (sort is stable).
+  const visible = products
+    .filter(p => !p.hidden)
+    .sort((a, b) => Number(b.id === KINDERHOROSKOP_ID) - Number(a.id === KINDERHOROSKOP_ID));
   const filtered = cat === 'all' ? visible : visible.filter(p => p.category === cat);
 
   return (

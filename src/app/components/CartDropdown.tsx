@@ -6,7 +6,7 @@ import { Button } from './ui/button';
 import { GlassCard } from './GlassCard';
 import { Link } from 'react-router';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { products } from '../data/products';
+import { products, lineTotal, formatEuro, KINDERHOROSKOP_ID } from '../data/products';
 import { CosmicWheel } from './CosmicWheel';
 
 export function CartDropdown() {
@@ -129,7 +129,12 @@ export function CartDropdown() {
                         <div className="flex-1 min-w-0">
                           <h4 className="font-medium text-sm mb-1 truncate text-[#F0E6C8]">{item.name}</h4>
                           <p className="text-sm font-bold text-[#C9A84C] mb-2">
-                            {item.priceFormatted}
+                            {formatEuro(lineTotal(item.id, item.quantity))}
+                            {item.id === KINDERHOROSKOP_ID && (
+                              <span className="text-[#F0E6C8]/40 font-normal ml-1">
+                                · {item.quantity} {item.quantity === 1 ? 'Kind' : 'Kinder'}
+                              </span>
+                            )}
                           </p>
 
                           {/* Quantity Controls */}

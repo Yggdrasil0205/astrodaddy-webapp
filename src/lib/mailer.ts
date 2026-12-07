@@ -58,11 +58,17 @@ const CONTACT_EMAIL = 'info@astroversity.academy';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
+interface MailPerson { birthday: string; birthtime: string; birthplace: string; birthcountry: string }
+interface MailChild extends MailPerson { name: string }
+
 export interface BirthDataEntry {
   itemId: number;
   itemName: string;
-  person1: { birthday: string; birthtime: string; birthplace: string; birthcountry: string };
-  person2?: { birthday: string; birthtime: string; birthplace: string; birthcountry: string };
+  person1?: MailPerson;
+  person2?: MailPerson;
+  // Kinderhoroskop: one entry carries every child plus the family situation.
+  familyStatus?: string;
+  children?: MailChild[];
 }
 
 export interface OrderEmailInput {
@@ -104,9 +110,7 @@ function formatDate(iso: string): string {
 
 function birthDataRows(items: BirthDataEntry[]): string {
   return items.map(item => {
-    const p1 = item.person1;
-    const p2 = item.person2;
-    const rows = (person: typeof p1, label?: string) => `
+    const rows = (person: MailPerson, label?: string) => `
       ${label ? `<tr><td colspan="3" style="padding:6px 12px 2px;font-size:11px;color:#C9A84C;font-weight:600;text-transform:uppercase;letter-spacing:1px;">${label}</td></tr>` : ''}
       <tr>
         <td style="padding:4px 12px 4px 20px;color:#888;font-size:13px;">Geburtstag</td>
@@ -125,11 +129,24 @@ function birthDataRows(items: BirthDataEntry[]): string {
         <td colspan="2" style="padding:4px 12px;font-size:13px;">${person.birthcountry}</td>
       </tr>
     `;
-    return `
+    const header = `
       <tr style="background:#f5f0ff;">
         <td style="padding:10px 12px;font-weight:600;font-size:14px;" colspan="3">${item.itemName}</td>
-      </tr>
-      ${rows(p1, p2 ? 'Deine Daten' : undefined)}
+      </tr>`;
+    // Kinderhoroskop: family situation + one block per child.
+    if (item.children && item.children.length) {
+      const fam = item.familyStatus
+        ? `<tr><td style="padding:4px 12px 4px 20px;color:#888;font-size:13px;">Familiensituation</td><td colspan="2" style="padding:4px 12px;font-size:13px;">${item.familyStatus}</td></tr>`
+        : '';
+      const kids = item.children.map((c, i) =>
+        rows(c, `${i + 1}. Kind${c.name ? ` – ${c.name}` : ''}`)).join('');
+      return `${header}${fam}${kids}`;
+    }
+    const p1 = item.person1;
+    const p2 = item.person2;
+    return `
+      ${header}
+      ${p1 ? rows(p1, p2 ? 'Deine Daten' : undefined) : ''}
       ${p2 ? rows(p2, 'Partner / Partnerin') : ''}
     `;
   }).join('');
@@ -137,9 +154,7 @@ function birthDataRows(items: BirthDataEntry[]): string {
 
 function birthDataRowsDark(items: BirthDataEntry[]): string {
   return items.map(item => {
-    const p1 = item.person1;
-    const p2 = item.person2;
-    const rows = (person: typeof p1, label?: string) => `
+    const rows = (person: MailPerson, label?: string) => `
       ${label ? `<tr><td colspan="2" style="padding:6px 16px 2px;font-size:11px;color:#C9A84C;font-weight:600;text-transform:uppercase;letter-spacing:1px;">${label}</td></tr>` : ''}
       <tr>
         <td style="padding:5px 16px;color:rgba(240,230,200,0.45);font-size:13px;width:40%;">Geburtstag</td>
@@ -158,9 +173,21 @@ function birthDataRowsDark(items: BirthDataEntry[]): string {
         <td style="padding:5px 16px;color:#F0E6C8;font-size:13px;">${person.birthcountry}</td>
       </tr>
     `;
+    const header = `<tr><td colspan="2" style="padding:10px 16px 4px;font-size:13px;color:#C9A84C;font-weight:600;">${item.itemName}</td></tr>`;
+    // Kinderhoroskop: family situation + one block per child.
+    if (item.children && item.children.length) {
+      const fam = item.familyStatus
+        ? `<tr><td style="padding:5px 16px;color:rgba(240,230,200,0.45);font-size:13px;width:40%;">Familiensituation</td><td style="padding:5px 16px;color:#F0E6C8;font-size:13px;">${item.familyStatus}</td></tr>`
+        : '';
+      const kids = item.children.map((c, i) =>
+        rows(c, `${i + 1}. Kind${c.name ? ` – ${c.name}` : ''}`)).join('');
+      return `${header}${fam}${kids}`;
+    }
+    const p1 = item.person1;
+    const p2 = item.person2;
     return `
-      <tr><td colspan="2" style="padding:10px 16px 4px;font-size:13px;color:#C9A84C;font-weight:600;">${item.itemName}</td></tr>
-      ${rows(p1, p2 ? 'Deine Daten' : undefined)}
+      ${header}
+      ${p1 ? rows(p1, p2 ? 'Deine Daten' : undefined) : ''}
       ${p2 ? rows(p2, 'Partner / Partnerin') : ''}
     `;
   }).join('');

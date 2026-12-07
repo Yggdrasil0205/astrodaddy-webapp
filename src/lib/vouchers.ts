@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { products } from '../app/data/products.js';
+import { products, lineTotal } from '../app/data/products.js';
 
 // ── Server-side cart pricing ──────────────────────────────────────────────────
 // Prices are looked up from the trusted product catalog — NEVER trust a
@@ -13,8 +13,7 @@ export function cartBaseTotal(items: CartLine[]): number {
   for (const it of items) {
     const p = products.find((pr) => pr.id === Number(it.id));
     if (!p) throw new Error(`Unbekanntes Produkt: ${it.id}`);
-    const qty = Math.max(1, Math.floor(Number(it.quantity) || 1));
-    total += p.price * qty;
+    total += lineTotal(p.id, Number(it.quantity) || 1);
   }
   return Math.round(total * 100) / 100;
 }
@@ -76,7 +75,7 @@ export async function applyVoucher(rawCode: string | null | undefined, base: num
     for (const it of items) {
       if (excluded.includes(Number(it.id))) continue;
       const p = products.find((pr) => pr.id === Number(it.id));
-      if (p) eligibleBase += p.price * Math.max(1, Math.floor(Number(it.quantity) || 1));
+      if (p) eligibleBase += lineTotal(p.id, Number(it.quantity) || 1);
     }
     eligibleBase = Math.round(eligibleBase * 100) / 100;
     if (eligibleBase <= 0) {

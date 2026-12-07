@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import type { SpinReward } from '../components/CosmicWheel';
-import { products } from '../data/products';
+import { products, lineTotal } from '../data/products';
 
 export interface Product {
   id: number;
@@ -102,7 +102,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const totalPrice = Math.round(items.reduce((sum, item) => sum + lineTotal(item.id, item.quantity), 0) * 100) / 100;
 
   return (
     <CartContext.Provider

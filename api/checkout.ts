@@ -7,11 +7,17 @@ import { fulfillPayment } from '../src/lib/fulfillment.js';
 const APP_URL = process.env.APP_URL ?? 'https://astroversity.academy';
 const MOLLIE_KEY = process.env.Mollie_API_Test ?? process.env.MOLLIE_API_KEY ?? '';
 
+interface Person { birthday: string; birthtime: string; birthplace: string; birthcountry: string }
+interface Child extends Person { name: string }
+
 export interface BirthDataEntry {
   itemId: number;
   itemName: string;
-  person1: { birthday: string; birthtime: string; birthplace: string; birthcountry: string };
-  person2?: { birthday: string; birthtime: string; birthplace: string; birthcountry: string };
+  person1?: Person;
+  person2?: Person;
+  // Kinderhoroskop: one entry carries every child plus the family situation.
+  familyStatus?: string;
+  children?: Child[];
 }
 
 // ── GET /api/checkout?id=tr_… ─────────────────────────────────────────────────
@@ -51,10 +57,20 @@ function cleanBirthData(raw: unknown, items: CartLine[]): BirthDataEntry[] {
   const person = (p: any) => (p && typeof p === 'object')
     ? { birthday: str(p.birthday, 10), birthtime: str(p.birthtime, 5), birthplace: str(p.birthplace, 100), birthcountry: str(p.birthcountry, 60) }
     : undefined;
+  const child = (c: any) => (c && typeof c === 'object')
+    ? { name: str(c.name, 60), birthday: str(c.birthday, 10), birthtime: str(c.birthtime, 5), birthplace: str(c.birthplace, 100), birthcountry: str(c.birthcountry, 60) }
+    : undefined;
   return (Array.isArray(raw) ? raw : []).slice(0, 20).flatMap((e: any) => {
     const product = products.find(p => p.id === Number(e?.itemId));
+    if (!product || !inCart.has(product.id)) return [];
+    // Kinderhoroskop: an array of children + the family situation.
+    const kids = Array.isArray(e?.children) ? e.children.map(child).filter(Boolean).slice(0, 12) : [];
+    if (kids.length) {
+      const familyStatus = str(e?.familyStatus, 40);
+      return [{ itemId: product.id, itemName: product.name, ...(familyStatus ? { familyStatus } : {}), children: kids }];
+    }
     const p1 = person(e?.person1);
-    if (!product || !inCart.has(product.id) || !p1) return [];
+    if (!p1) return [];
     const p2 = person(e?.person2);
     return [{ itemId: product.id, itemName: product.name, person1: p1, ...(p2 ? { person2: p2 } : {}) }];
   });

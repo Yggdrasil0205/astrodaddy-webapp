@@ -1,17 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { GlassCard } from '../components/GlassCard';
 import { Button } from '../components/ui/button';
 import { useParams, Link, useNavigate } from 'react-router';
-import { products } from '../data/products';
+import { products, KINDERHOROSKOP_ID, kinderhoroskopPrice, formatEuro } from '../data/products';
 import { useCart } from '../context/CartContext';
-import { Star, CheckCircle, ArrowLeft, ShoppingCart, Clock, ChevronRight } from 'lucide-react';
+import { Star, CheckCircle, ArrowLeft, ShoppingCart, Clock, ChevronRight, FileText, Minus, Plus } from 'lucide-react';
 
 export default function AngebotDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const { addToCart, updateQuantity } = useCart();
   const product = products.find(p => p.id === Number(id));
+  const isKinder = product?.id === KINDERHOROSKOP_ID;
+  const [childCount, setChildCount] = useState(1);
 
   if (!product) return (
     <div className="min-h-screen bg-[#1B1040] flex items-center justify-center pt-24">
@@ -22,7 +24,11 @@ export default function AngebotDetail() {
     </div>
   );
 
-  const bookNow = () => { addToCart(product); navigate('/checkout'); };
+  const bookNow = () => {
+    addToCart(product);
+    if (isKinder) updateQuantity(product.id, childCount);
+    navigate('/checkout');
+  };
 
   return (
     <div className="min-h-screen bg-[#1B1040] pt-24 pb-20 px-6">
@@ -73,12 +79,67 @@ export default function AngebotDetail() {
               <p className="text-[#F0E6C8]/60 text-sm mb-5 leading-relaxed flex-1">{product.description}</p>
 
               {/* Price */}
-              <div className="flex items-end gap-3 mb-6">
-                <span className="text-4xl font-bold text-[#C9A84C]">{product.priceFormatted}</span>
-                {product.originalPriceFormatted && (
-                  <span className="text-lg text-[#F0E6C8]/30 line-through mb-1">{product.originalPriceFormatted}</span>
-                )}
-              </div>
+              {isKinder ? (
+                <>
+                  <div className="flex items-end gap-3 mb-1">
+                    <span className="text-4xl font-bold text-[#C9A84C]">{formatEuro(kinderhoroskopPrice(childCount))}</span>
+                    <span className="text-lg text-[#F0E6C8]/30 line-through mb-1">{formatEuro(119 * childCount)}</span>
+                  </div>
+                  <p className="text-[#F0E6C8]/40 text-xs mb-5">
+                    Einführungspreis · regulär 119 € pro Kind. Gilt für {childCount}&nbsp;{childCount === 1 ? 'Kind' : 'Kinder'}.
+                  </p>
+
+                  {/* Anzahl Kinder */}
+                  <div className="mb-4">
+                    <label className="block text-[#F0E6C8]/60 text-xs mb-2 tracking-wide uppercase">Anzahl Kinder</label>
+                    <div className="flex items-center gap-4">
+                      <button
+                        onClick={() => setChildCount(c => Math.max(1, c - 1))}
+                        className="w-10 h-10 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 flex items-center justify-center text-[#F0E6C8] transition-colors disabled:opacity-30"
+                        disabled={childCount <= 1}
+                        aria-label="Weniger Kinder"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="text-2xl font-bold text-[#F0E6C8] w-10 text-center">{childCount}</span>
+                      <button
+                        onClick={() => setChildCount(c => Math.min(10, c + 1))}
+                        className="w-10 h-10 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 flex items-center justify-center text-[#F0E6C8] transition-colors disabled:opacity-30"
+                        disabled={childCount >= 10}
+                        aria-label="Mehr Kinder"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Staffelpreise */}
+                  <div className="mb-5 rounded-xl border border-white/10 bg-white/[0.03] overflow-hidden text-sm">
+                    {[
+                      { label: '1 Kind', price: '99,99 €' },
+                      { label: '2 Kinder', price: '179,99 €' },
+                      { label: '3 Kinder', price: '239,99 €' },
+                      { label: '4 Kinder', price: '275,99 €' },
+                      { label: 'jedes weitere Kind', price: '+ 69 €' },
+                    ].map((row, i) => (
+                      <div key={row.label}
+                        className={`flex items-center justify-between px-4 py-2 ${i > 0 ? 'border-t border-white/8' : ''} ${
+                          (childCount === i + 1) || (childCount >= 5 && i === 4) ? 'bg-[#C9A84C]/10' : ''
+                        }`}>
+                        <span className="text-[#F0E6C8]/70">{row.label}</span>
+                        <span className="text-[#C9A84C] font-semibold">{row.price}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="flex items-end gap-3 mb-6">
+                  <span className="text-4xl font-bold text-[#C9A84C]">{product.priceFormatted}</span>
+                  {product.originalPriceFormatted && (
+                    <span className="text-lg text-[#F0E6C8]/30 line-through mb-1">{product.originalPriceFormatted}</span>
+                  )}
+                </div>
+              )}
 
               {/* Delivery time */}
               {product.deliveryTime && (
@@ -95,9 +156,18 @@ export default function AngebotDetail() {
                   </Button>
                 </a>
               ) : (
-                <Button variant="gold" size="lg" className="w-full mb-4" onClick={bookNow}>
-                  <ShoppingCart className="w-4 h-4" /> Jetzt buchen
+                <Button variant="gold" size="lg" className="w-full mb-3" onClick={bookNow}>
+                  <ShoppingCart className="w-4 h-4" />
+                  {isKinder ? `Jetzt buchen – ${formatEuro(kinderhoroskopPrice(childCount))}` : 'Jetzt buchen'}
                 </Button>
+              )}
+
+              {product.samplePdf && (
+                <a href={product.samplePdf} target="_blank" rel="noopener noreferrer" className="block mb-4">
+                  <Button variant="ghost" size="lg" className="w-full border border-white/10 text-[#F0E6C8]/70 hover:text-[#F0E6C8] hover:bg-white/5">
+                    <FileText className="w-4 h-4" /> Beispiel-Kinderhoroskop ansehen (PDF)
+                  </Button>
+                </a>
               )}
 
               <div className="flex items-center gap-2 text-xs text-[#F0E6C8]/30">

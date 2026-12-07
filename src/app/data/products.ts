@@ -19,12 +19,17 @@ export interface Product {
   affiliateUrl: string;
   /** Marks the Skool-Mitgliedschaft: no birth data required, triggers Skool invite on payment. */
   skoolMembership?: boolean;
+  /** Herunterladbares Beispiel-PDF (öffentlicher Pfad), z. B. das Muster-Kinderhoroskop. */
+  samplePdf?: string;
   /** Internal/hidden: reachable by direct URL but not listed in the shop grid. */
   hidden?: boolean;
 }
 
 /** Product-ID der Astroversity-Academy-Mitgliedschaft (Skool). */
 export const SKOOL_MEMBERSHIP_ID = 8;
+
+/** Product-ID des Kinderhoroskops – Preis staffelt nach Anzahl Kinder. */
+export const KINDERHOROSKOP_ID = 9;
 
 /** Öffentliche Skool-Gruppe – Beitritt & Abrechnung laufen direkt über Skool. */
 export const SKOOL_GROUP_URL = 'https://www.skool.com/astroversity-academy';
@@ -263,4 +268,63 @@ export const products: Product[] = [
     affiliateUrl: 'https://astroversity.academy',
     skoolMembership: true,
   },
+  {
+    id: KINDERHOROSKOP_ID,
+    name: 'Kinderhoroskop – Dein Kind verstehen & fördern',
+    shortDescription: 'Eine liebevoll gestaltete, rund 30-seitige Analyse. Für Eltern, die ihr Kind nicht formen, sondern verstehen wollen.',
+    description: 'Jedes Kind kommt mit seiner eigenen inneren Landkarte zur Welt – mit Begabungen, die entdeckt werden wollen, und Bedürfnissen, die es selbst noch nicht in Worte fassen kann. Das Kinderhoroskop macht diese Landkarte sichtbar: psychologische Astrologie nach C. G. Jung, verbunden mit Entwicklungspsychologie, in warmer, klarer Sprache – mit ganz konkreten Ideen für euren Alltag.',
+    price: 99.99,
+    priceFormatted: 'ab 99,99 €',
+    originalPrice: 119,
+    originalPriceFormatted: '119 € pro Kind',
+    image: '/kinderhoroskop.png',
+    previewImages: ['/kinderhoroskop-mockup.png'],
+    samplePdf: '/kinderhoroskop-beispiel.pdf',
+    badge: 'Einführungspreis',
+    bestseller: true,
+    category: 'Analyse',
+    details: 'Kein Horoskop zum Abheften, sondern ein Begleiter für die kommenden Jahre: rund 30 Seiten, persönlich an dich als Mutter oder Vater geschrieben, 11 Kapitel plus Einführung, Schlusswort und eine Seite zum Aufhängen. Abgestimmt auf Alter und Lebensphase deines Kindes und eure Familiensituation. Jedes Kapitel endet mit „Was das für dich bedeutet" – alltagstauglichen Ideen und Sätzen, die du deinem Kind genau so sagen kannst.',
+    benefits: [
+      'Wesenskern & Temperament: Was dein Kind antreibt',
+      'Gefühlswelt & Sicherheit – inkl. stiller Warnzeichen',
+      'Persönliches Lernprofil: Konzentration, Sprache, Umgang mit Fehlern',
+      'Kraft, Wille & Wut: woher Ausbrüche kommen und was hilft',
+      'Begabungen & 7 Förderfelder mit konkreten Ideen',
+      'Ausblick auf die kommenden 18 Monate',
+      'Förder-Kompass für schwierige Alltagsmomente',
+      'Plus: „Dein Kind auf einer Seite" zum Aufhängen',
+    ],
+    deliveryTime: 'Erstellung bis zu 3 Werktage (je nach Andrang), Lieferung Mo–Fr',
+    process: [
+      'Pro Kind Vorname, Geburtsdatum, genaue Geburtszeit & Geburtsort eingeben',
+      'Familiensituation angeben, damit die Analyse zu eurem Leben passt',
+      'Robert erstellt das persönliche Kinderhoroskop',
+      'Lieferung als PDF per E-Mail (bis zu 3 Werktage)',
+    ],
+    affiliateUrl: 'https://astroversity.academy',
+  },
 ];
+
+// ── Staffelpreis Kinderhoroskop ───────────────────────────────────────────────
+// Einführungspreise nach Anzahl Kinder. Ab dem 5. Kind +69 € je weiterem Kind.
+// Regulär (später, durchgestrichen): 119 € pro Kind.
+export function kinderhoroskopPrice(children: number): number {
+  const n = Math.max(1, Math.floor(Number(children) || 1));
+  if (n === 1) return 99.99;
+  if (n === 2) return 179.99;
+  if (n === 3) return 239.99;
+  return 275.99 + (n - 4) * 69;
+}
+
+/** Zeilensumme eines Warenkorb-Eintrags: Kinderhoroskop staffelt nach Menge, alles andere ist linear. */
+export function lineTotal(id: number, quantity: number): number {
+  const qty = Math.max(1, Math.floor(Number(quantity) || 1));
+  if (id === KINDERHOROSKOP_ID) return kinderhoroskopPrice(qty);
+  const p = products.find(pr => pr.id === Number(id));
+  return p ? Math.round(p.price * qty * 100) / 100 : 0;
+}
+
+/** Betrag als „1.234,56 €" formatieren (deutsche Schreibweise). */
+export function formatEuro(n: number): string {
+  return `${n.toFixed(2).replace('.', ',')} €`;
+}

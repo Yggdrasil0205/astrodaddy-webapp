@@ -7,9 +7,9 @@ import { Button } from '../components/ui/button';
 import { useCart } from '../context/CartContext';
 import {
   ArrowRight, ArrowLeft, Calendar, Clock,
-  MapPin, Globe, User, Trash2, Mail, Phone, Lock, Sparkles, Users,
+  MapPin, Globe, User, Trash2, Mail, Phone, Lock, Sparkles, Users, Baby, Heart, Minus, Plus,
 } from 'lucide-react';
-import { SKOOL_MEMBERSHIP_ID } from '../data/products';
+import { SKOOL_MEMBERSHIP_ID, KINDERHOROSKOP_ID, lineTotal, formatEuro } from '../data/products';
 import { CosmicWheel } from '../components/CosmicWheel';
 import { COUNTRIES, emptyBillingAddress, parseBillingAddress, type BillingAddress } from '../../lib/billing';
 
@@ -22,9 +22,20 @@ interface BirthData {
   birthcountry: string;
 }
 
+interface ChildData extends BirthData {
+  name: string;
+}
+
 const emptyBirthData = (): BirthData => ({ birthday: '', birthtime: '', birthplace: '', birthcountry: '' });
+const emptyChild = (): ChildData => ({ name: '', birthday: '', birthtime: '', birthplace: '', birthcountry: '' });
 const isPartnerProduct = (name: string) => name.toLowerCase().includes('partner');
 const isMembership = (id: number) => id === SKOOL_MEMBERSHIP_ID;
+const isKinder = (id: number) => id === KINDERHOROSKOP_ID;
+
+const FAMILY_STATUS_OPTIONS = [
+  { value: 'Alleinerziehend', label: 'Alleinerziehend', icon: User },
+  { value: 'Gemeinsames Paar', label: 'Gemeinsames Paar', icon: Heart },
+];
 
 // ── Birth data form ───────────────────────────────────────────────────────────
 
@@ -45,6 +56,51 @@ function BirthDataForm({ label, data, onChange }: { label: string; data: BirthDa
             style={{ fontFamily: '"rl-limo-1", "rl-limo-2", sans-serif', fontWeight: 400 }}>{label}</span>
         </div>
       )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {fields.map(f => (
+          <div key={f.key}>
+            <label className="block text-[#F0E6C8]/60 text-xs mb-1.5 tracking-wide">{f.label}</label>
+            <div className="relative">
+              <f.icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7B5FD4]/70 pointer-events-none" />
+              <input type={f.type} value={data[f.key]} onChange={set(f.key)} placeholder={f.placeholder}
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-[#F0E6C8] text-sm placeholder-[#F0E6C8]/25 focus:outline-none focus:border-[#C9A84C]/50 focus:bg-white/8 transition-all [color-scheme:dark]" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Child data form (Kinderhoroskop) ──────────────────────────────────────────
+
+function ChildDataForm({ index, data, onChange }: { index: number; data: ChildData; onChange: (d: ChildData) => void }) {
+  const set = (field: keyof ChildData) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...data, [field]: e.target.value });
+  const fields = [
+    { icon: Calendar, label: 'Geburtstag *',  key: 'birthday'     as keyof ChildData, type: 'date', placeholder: '' },
+    { icon: Clock,    label: 'Geburtszeit',   key: 'birthtime'    as keyof ChildData, type: 'time', placeholder: '12:30' },
+    { icon: MapPin,   label: 'Geburtsort *',  key: 'birthplace'   as keyof ChildData, type: 'text', placeholder: 'Berlin' },
+    { icon: Globe,    label: 'Geburtsland *', key: 'birthcountry' as keyof ChildData, type: 'text', placeholder: 'Deutschland' },
+  ];
+  return (
+    <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
+      <div className="flex items-center gap-2 mb-4">
+        <span className="w-6 h-6 rounded-full bg-[#7B5FD4]/20 border border-[#7B5FD4]/30 flex items-center justify-center text-xs font-bold text-[#7B5FD4] shrink-0">
+          {index + 1}
+        </span>
+        <span className="text-[#C9A84C] text-sm font-semibold tracking-wide uppercase"
+          style={{ fontFamily: '"rl-limo-1", "rl-limo-2", sans-serif', fontWeight: 400 }}>
+          {index + 1}. Kind
+        </span>
+      </div>
+      <div className="mb-4">
+        <label className="block text-[#F0E6C8]/60 text-xs mb-1.5 tracking-wide">Vorname des Kindes *</label>
+        <div className="relative">
+          <Baby className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7B5FD4]/70 pointer-events-none" />
+          <input type="text" value={data.name} onChange={set('name')} placeholder="z. B. Anna"
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-[#F0E6C8] text-sm placeholder-[#F0E6C8]/25 focus:outline-none focus:border-[#C9A84C]/50 focus:bg-white/8 transition-all" />
+        </div>
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {fields.map(f => (
           <div key={f.key}>
@@ -110,7 +166,7 @@ function RedirectScreen() {
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function Checkout() {
-  const { items, totalItems, totalPrice, removeFromCart, spinReward, applySpin } = useCart();
+  const { items, totalItems, totalPrice, removeFromCart, updateQuantity, spinReward, applySpin } = useCart();
   const [wheelOpen, setWheelOpen] = useState(false);
 
   // Birth data
@@ -121,8 +177,24 @@ export default function Checkout() {
   const setItem    = (id: number, d: BirthData) => setBirthData(p   => ({ ...p, [id]: d }));
   const setPartner = (id: number, d: BirthData) => setPartnerData(p => ({ ...p, [id]: d }));
 
+  // Kinderhoroskop: one child per quantity + a family-status selection
+  const [childrenData, setChildrenData] = useState<Record<number, ChildData[]>>({});
+  const [familyStatus, setFamilyStatus] = useState<Record<number, string>>({});
+  const getChildren = (id: number, qty: number): ChildData[] =>
+    Array.from({ length: qty }, (_, i) => childrenData[id]?.[i] ?? emptyChild());
+  const setChild = (id: number, index: number, qty: number, d: ChildData) =>
+    setChildrenData(prev => {
+      const arr = Array.from({ length: qty }, (_, i) => prev[id]?.[i] ?? emptyChild());
+      arr[index] = d;
+      return { ...prev, [id]: arr };
+    });
+
   const birthComplete = items.every(item => {
     if (isMembership(item.id)) return true; // Mitgliedschaft braucht keine Geburtsdaten
+    if (isKinder(item.id)) {
+      if (!familyStatus[item.id]) return false;
+      return getChildren(item.id, item.quantity).every(c => c.name && c.birthday && c.birthplace && c.birthcountry);
+    }
     const d = getItem(item.id);
     const base = d.birthday && d.birthplace && d.birthcountry;
     if (isPartnerProduct(item.name)) {
@@ -203,12 +275,22 @@ export default function Checkout() {
       // Build birth data payload per item (membership has none)
       const birthDataItems = items
         .filter(item => !isMembership(item.id))
-        .map(item => ({
-          itemId: item.id,
-          itemName: item.name,
-          person1: getItem(item.id),
-          ...(isPartnerProduct(item.name) ? { person2: getPartner(item.id) } : {}),
-        }));
+        .map(item => {
+          if (isKinder(item.id)) {
+            return {
+              itemId: item.id,
+              itemName: item.name,
+              familyStatus: familyStatus[item.id] ?? '',
+              children: getChildren(item.id, item.quantity),
+            };
+          }
+          return {
+            itemId: item.id,
+            itemName: item.name,
+            person1: getItem(item.id),
+            ...(isPartnerProduct(item.name) ? { person2: getPartner(item.id) } : {}),
+          };
+        });
 
       const res = await fetch('/api/checkout', {
         method: 'POST',
@@ -304,7 +386,14 @@ export default function Checkout() {
                     </div>
                     <div>
                       <h3 className="text-[#F0E6C8] font-semibold text-sm">{item.name}</h3>
-                      <div className="text-[#C9A84C] font-bold text-lg mt-0.5">{item.priceFormatted}</div>
+                      <div className="text-[#C9A84C] font-bold text-lg mt-0.5">
+                        {formatEuro(lineTotal(item.id, item.quantity))}
+                        {isKinder(item.id) && (
+                          <span className="text-[#F0E6C8]/40 text-xs font-normal ml-1.5">
+                            · {item.quantity} {item.quantity === 1 ? 'Kind' : 'Kinder'}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                   <button onClick={() => removeFromCart(item.id)}
@@ -320,6 +409,75 @@ export default function Checkout() {
                     <p className="text-[#F0E6C8]/65 text-sm leading-relaxed">
                       Direkt nach der Zahlung erhältst du eine Einladung per E-Mail und kannst der Astroversity Academy auf Skool sofort beitreten. Für die Einladung brauchen wir nur deine E-Mail-Adresse.
                     </p>
+                  </div>
+                ) : isKinder(item.id) ? (
+                  <div className="space-y-6">
+                    {/* Familienstatus */}
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <Users className="w-4 h-4 text-[#C9A84C]" />
+                        <span className="text-[#C9A84C] text-sm font-semibold tracking-wide uppercase"
+                          style={{ fontFamily: '"rl-limo-1", "rl-limo-2", sans-serif', fontWeight: 400 }}>
+                          Eure Familiensituation *
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        {FAMILY_STATUS_OPTIONS.map(opt => {
+                          const active = familyStatus[item.id] === opt.value;
+                          return (
+                            <button key={opt.value} type="button"
+                              onClick={() => setFamilyStatus(p => ({ ...p, [item.id]: opt.value }))}
+                              className={`flex items-center justify-center gap-2 py-3 px-3 rounded-lg border text-sm font-medium transition-colors ${
+                                active
+                                  ? 'bg-[#C9A84C]/15 border-[#C9A84C]/50 text-[#C9A84C]'
+                                  : 'bg-white/5 border-white/10 text-[#F0E6C8]/60 hover:bg-white/8'
+                              }`}>
+                              <opt.icon className="w-4 h-4 shrink-0" />
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Anzahl Kinder */}
+                    <div>
+                      <div className="flex items-center justify-between gap-4 flex-wrap">
+                        <span className="text-[#F0E6C8]/60 text-xs tracking-wide uppercase">Anzahl Kinder</span>
+                        <div className="flex items-center gap-3">
+                          <button type="button"
+                            onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
+                            disabled={item.quantity <= 1}
+                            className="w-8 h-8 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 flex items-center justify-center text-[#F0E6C8] transition-colors disabled:opacity-30"
+                            aria-label="Weniger Kinder">
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="text-lg font-bold text-[#F0E6C8] w-6 text-center">{item.quantity}</span>
+                          <button type="button"
+                            onClick={() => updateQuantity(item.id, Math.min(10, item.quantity + 1))}
+                            disabled={item.quantity >= 10}
+                            className="w-8 h-8 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 flex items-center justify-center text-[#F0E6C8] transition-colors disabled:opacity-30"
+                            aria-label="Mehr Kinder">
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-[#F0E6C8]/30 text-xs mt-2">
+                        Je mehr Kinder, desto günstiger pro Analyse. Pro Kind brauchen wir die Geburtsdaten.
+                      </p>
+                    </div>
+
+                    {/* Ein Formular je Kind */}
+                    <div className="space-y-4">
+                      {getChildren(item.id, item.quantity).map((child, idx) => (
+                        <ChildDataForm
+                          key={idx}
+                          index={idx}
+                          data={child}
+                          onChange={d => setChild(item.id, idx, item.quantity, d)}
+                        />
+                      ))}
+                    </div>
                   </div>
                 ) : (
                   <>

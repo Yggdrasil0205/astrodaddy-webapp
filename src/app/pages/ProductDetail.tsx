@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { useParams, Link, useNavigate } from 'react-router';
 import { products, KINDERHOROSKOP_ID, kinderhoroskopPrice, formatEuro } from '../data/products';
 import { useCart } from '../context/CartContext';
-import { Star, CheckCircle, ArrowLeft, ShoppingCart, Clock, ChevronRight, FileText, Minus, Plus, Sparkles } from 'lucide-react';
+import { Star, CheckCircle, ArrowLeft, ShoppingCart, Clock, ChevronRight, FileText, Minus, Plus } from 'lucide-react';
 
 export default function AngebotDetail() {
   const { id } = useParams();
@@ -224,23 +224,10 @@ export default function AngebotDetail() {
           </motion.div>
         )}
 
-        {/* KI-Transparenzhinweis */}
-        {product.aiDisclaimer && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-            <GlassCard className="rounded-2xl p-6 border border-[#7B5FD4]/25 bg-[#7B5FD4]/[0.06] mb-6">
-              <div className="flex items-start gap-3">
-                <Sparkles className="w-5 h-5 text-[#C9A84C] shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm text-[#C9A84C] mb-1.5 font-semibold tracking-wide uppercase"
-                    style={{ fontFamily: '"rl-limo-1", "rl-limo-2", sans-serif', fontWeight: 400 }}>Hinweis zur Erstellung</h3>
-                  <p className="text-[#F0E6C8]/70 text-sm leading-relaxed">{product.aiDisclaimer}</p>
-                </div>
-              </div>
-            </GlassCard>
-          </motion.div>
-        )}
-
         {/* Disclaimer */}
+        {product.aiDisclaimer && (
+          <p className="text-center text-[#F0E6C8]/25 text-xs mb-2">{product.aiDisclaimer}</p>
+        )}
         <p className="text-center text-[#F0E6C8]/25 text-xs">
           Die Analyse ersetzt keine medizinische, psychologische oder psychotherapeutische Behandlung und dient ausschließlich der persönlichen und spirituellen Entwicklung.
         </p>

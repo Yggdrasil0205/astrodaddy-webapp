@@ -21,6 +21,8 @@ export interface Product {
   skoolMembership?: boolean;
   /** Herunterladbares Beispiel-PDF (öffentlicher Pfad), z. B. das Muster-Kinderhoroskop. */
   samplePdf?: string;
+  /** Transparenz-Hinweis zur Erstellung mit KI-Unterstützung (Produktseite). */
+  aiDisclaimer?: string;
   /** Internal/hidden: reachable by direct URL but not listed in the shop grid. */
   hidden?: boolean;
 }
@@ -272,7 +274,7 @@ export const products: Product[] = [
     id: KINDERHOROSKOP_ID,
     name: 'Kinderhoroskop – Dein Kind verstehen & fördern',
     shortDescription: 'Eine liebevoll gestaltete, rund 30-seitige Analyse. Für Eltern, die ihr Kind nicht formen, sondern verstehen wollen.',
-    description: 'Jedes Kind kommt mit seiner eigenen inneren Landkarte zur Welt – mit Begabungen, die entdeckt werden wollen, und Bedürfnissen, die es selbst noch nicht in Worte fassen kann. Das Kinderhoroskop macht diese Landkarte sichtbar: psychologische Astrologie nach C. G. Jung, verbunden mit Entwicklungspsychologie, in warmer, klarer Sprache – mit ganz konkreten Ideen für euren Alltag.',
+    description: 'Warum zieht sich dein Kind manchmal zurück, obwohl es eben noch gestrahlt hat? Warum explodiert es bei Kleinigkeiten und ist an anderen Tagen so vernünftig, dass du staunst? Jedes Kind kommt mit seiner eigenen inneren Landkarte zur Welt – mit Begabungen, die entdeckt werden wollen, mit Bedürfnissen, die es selbst noch nicht in Worte fassen kann, und mit einem ganz eigenen Tempo. Das Kinderhoroskop macht diese Landkarte für dich sichtbar: damit du dein Kind tiefer verstehst, gezielter stärkst und dich im Alltag sicherer fühlst.',
     price: 99.99,
     priceFormatted: 'ab 99,99 €',
     originalPrice: 119,
@@ -280,10 +282,11 @@ export const products: Product[] = [
     image: '/kinderhoroskop-mockup.png',
     previewImages: ['/kinderhoroskop.png'],
     samplePdf: '/kinderhoroskop-beispiel.pdf',
+    aiDisclaimer: 'Transparenz ist mir wichtig: Dieses Kinderhoroskop wird mit Unterstützung von künstlicher Intelligenz erstellt. Grundlage sind die exakte Berechnung des Geburtshoroskops deines Kindes und meine Arbeitsweise der psychologischen Astrologie. Die KI hilft dabei, daraus einen persönlichen, gut lesbaren Text zu formen.',
     badge: 'Einführungspreis',
     bestseller: true,
     category: 'Analyse',
-    details: 'Kein Horoskop zum Abheften, sondern ein Begleiter für die kommenden Jahre: rund 30 Seiten, persönlich an dich als Mutter oder Vater geschrieben, 11 Kapitel plus Einführung, Schlusswort und eine Seite zum Aufhängen. Abgestimmt auf Alter und Lebensphase deines Kindes und eure Familiensituation. Jedes Kapitel endet mit „Was das für dich bedeutet" – alltagstauglichen Ideen und Sätzen, die du deinem Kind genau so sagen kannst.',
+    details: 'Kein Horoskop zum Abheften, sondern ein Begleiter für die kommenden Jahre. Die Analyse verbindet psychologische Astrologie nach C. G. Jung mit Erkenntnissen aus Entwicklungspsychologie und Erziehungsforschung – in eine warme, klare Sprache übersetzt, ohne Fachchinesisch. Rund 30 Seiten, persönlich an dich als Mutter oder Vater geschrieben, 11 Kapitel plus Einführung, Schlusswort und eine Seite zum Aufhängen. Abgestimmt auf Alter und Lebensphase deines Kindes und eure Familiensituation – ob alleinerziehend, Patchwork oder mit beiden Eltern. Jedes Kapitel endet mit „Was das für dich bedeutet" – alltagstauglichen Ideen und Sätzen, die du deinem Kind genau so sagen kannst.',
     benefits: [
       'Wesenskern & Temperament: Was dein Kind antreibt',
       'Gefühlswelt & Sicherheit – inkl. stiller Warnzeichen',
